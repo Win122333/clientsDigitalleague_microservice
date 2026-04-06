@@ -1,5 +1,8 @@
-create table t_clients(
-    id serial primary key,
-    c_title varchar(50) not null,
-    c_details varchar(1000)
+create table client_account(
+    id BIGSERIAL primary key,
+    full_name text not null,
+    gender varchar(1),
+    status varchar(20),
+    create_dttm TIMESTAMPTZ not null,
+    modify_dttm TIMESTAMPTZ not null
 )
