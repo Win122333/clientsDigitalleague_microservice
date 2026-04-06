@@ -1,0 +1,6 @@
+server:
+  port: 8081
+
+spring:
+  liquibase:
+    change-log:db/changelog/master-changelog.xml
