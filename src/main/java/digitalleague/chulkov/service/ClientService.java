@@ -1,4 +1,4 @@
-package digitalleague.chulkov;
+package digitalleague.chulkov.service;
 
 import digitalleague.chulkov.dto.ClientResponseDto;
 import digitalleague.chulkov.dto.CreateClientRequestDto;
