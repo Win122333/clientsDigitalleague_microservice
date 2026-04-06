@@ -1,0 +1,193 @@
+openapi: 3.0.1
+info:
+  title: API Микросервиса Клиентов
+  description: API для crud операций с клиентами Лиги Цифровой Экономики
+  version: 1.0.0
+
+paths:
+  /api/clients:
+    get:
+      summary: Получение списка всех пользователей
+      operationId: getAllClients
+      tags:
+        - client
+      responses:
+        '200':
+          description: Получен список всех пользователей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientResponseDto'
+    post:
+      summary: Сохранение клиента
+      operationId: saveClient
+      tags:
+        - client
+      requestBody:
+        description: Данные для создания клиента (ФИО, пол)
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClientRequestDto'
+      responses:
+        '201':
+          description: Клиент успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponseDto'
+
+  /api/clients/{id}:
+    get:
+      summary: Получение клиента по идентификатору
+      operationId: getClientById
+      tags:
+        - client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор клиента
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Клиент найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponseDto'
+        '404':
+          description: Клиент не найден
+    put:
+      summary: Обновление информации о клиенте
+      operationId: updateClient
+      tags:
+        - client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор клиента
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: Обновленные данные клиента
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateClientRequestDto'
+      responses:
+        '200':
+          description: Клиент успешно обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientResponseDto'
+        '404':
+          description: Клиент не найден
+    delete:
+      summary: Удаление информации о клиенте
+      operationId: deleteClient
+      tags:
+        - client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Идентификатор клиента
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Клиент успешно удален
+        '404':
+          description: Клиент не найден
+
+
+components:
+  schemas:
+    CreateClientRequestDto:
+      type: object
+      properties:
+        gender:
+          $ref: '#/components/schemas/Gender'
+        fullName:
+          type: string
+          description: "ФИО (от 2 до 100 символов)"
+          pattern: "^[А-Яа-яЁё\\s\\-]{2,100}$"
+          example: "Иванов Иван Иванович"
+    UpdateClientRequestDto:
+      type: object
+      properties:
+        fullName:
+          type: string
+          description: "ФИО (от 2 до 100 символов)"
+          pattern: "^[А-Яа-яЁё\\s\\-]{2,100}$"
+          example: "Иванов Иван Иванович"
+        status:
+          $ref: '#/components/schemas/Status'
+    ClientResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: "Уникальный идентификатор клиента"
+          example: 1
+        fullName:
+          type: string
+          description: "ФИО"
+          example: "Иванов Иван Иванович"
+        gender:
+          $ref: '#/components/schemas/Gender'
+        status:
+          $ref: '#/components/schemas/Status'
+        createDttm:
+          type: string
+          format: date-time
+          description: "Дата и время создания записи (с учетом часового пояса)"
+          example: "2023-01-15T10:30:00+03:00"
+        modifyDttm:
+          type: string
+          format: date-time
+          description: "Дата и время последнего обновления записи (с учетом часового пояса)"
+          example: "2023-01-15T10:30:00+03:00"
+    ErrorResponseDto:
+      type: object
+      description: Схема для возврата ошибок валидации или бизнес-логики
+      properties:
+        status:
+          type: integer
+          format: int32
+          example: 400
+        error:
+          type: string
+          example: "ФИО короче 3 символов"
+        message:
+          type: string
+          example: "Ошибка валидации"
+      required:
+        - status
+        - error
+        - message
+    Gender:
+      type: string
+      description: "Пол клиента"
+      enum:
+        - M
+        - F
+
+    Status:
+      type: string
+      description: "Статус клиента"
+      enum:
+        - ACTIVE
+        - INACTIVE
